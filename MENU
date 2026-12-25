@@ -1,5 +1,5 @@
-chef-repo 1 ac4d3955dc733776ef268989e7ea4c6da2836290f2c47eeb9be6dee6487942c588ea4c55a82635f4f12304281605d9b403897fdcec88a0b190ccb9e8ee2acc06
-made = 1798166422
+chef-repo 1 3d51ea0a2b6c277a1f1c022b07220546736c5cf3f4267001c9eba2c7c11a267a975e38585048131d65e5fe576aa8d82cdbdd4179fe42626b18ed87342f21530a
+made = 1798175939
 at = https://github.com/marcusxryanxtylerxjohn/kiely-repo/releases/download
 package 6c7e0a996c9459270eff73b4b5784ea87bfa62e327b3eccbb0cbcf63e38567b6 454766 packages-1/66-0.8.2.2-1.chef
 name = 66
@@ -1407,13 +1407,13 @@ needs = curl
 arch = x86_64
 size = 2987553
 
-package b8a010a51ec8f152bb4f53b6c2ffc7e41fecf1e50d94d07e9dd246f1367d4d83 865234 packages-1/chef-recipes-2026.12.25.1040-1.chef
+package 501799f58e7560123df21edc8dd971095a1a6725d444c07fde070082d57437f7 867715 packages-1/chef-recipes-2026.12.25.1318-1.chef
 name = chef-recipes
-version = 2026.12.25.1040
+version = 2026.12.25.1318
 release = 1
 desc = Recipes for chef
 arch = x86_64
-size = 3205320
+size = 3211645
 
 package 7fb6721acdb01e69d2e5a2f16ad7bacc9a8f1ecca43c0bb0764e80753ea46a49 43496 packages-1/chef-styles-0.5-1.chef
 name = chef-styles
@@ -2942,11 +2942,11 @@ needs = gst-plugins-good1 gst-plugins-bad1 gst-plugins-base1 glib gstreamer1 gup
 arch = x86_64
 size = 1700553
 
-package 407738ab54bd854b8f2e6a9d6f7ac746d0b02a0551aefaa7b653308d7c6f104e 1062496 packages-1/fastfetch-2.73.1-1.chef
+package 6967310ae33d03271359807ac15244935e92e899abade7d07816740ddd98297a 1064820 packages-1/fastfetch-2.73.1-2.chef
 name = fastfetch
 version = 2.73.1
-release = 1
-desc = Shows your system next to its logo
+release = 2
+desc = Shows your system next to its logo; knows Kiely OS and chef
 arch = x86_64
 size = 4083053
 
@@ -13786,6 +13786,15 @@ needs = glib gtk+3 nemo
 arch = x86_64
 size = 35552
 
+package ff0ca1875cdd4fd7772f9ccb6b7580493968f969613f2682a29f5da09c73dfb8 86134 packages-4/neofetch-7.1.0-1.chef
+name = neofetch
+version = 7.1.0
+release = 1
+desc = The classic program that shows your system next to its logo; knows Kiely OS and chef
+needs = bash coreutils grep sed gawk procps-ng
+arch = x86_64
+size = 357732
+
 package c552746fa53eeb6ea85f49eb3d7bedc9c161d3845d70af22d9cbdb1b3568d968 197964 packages-2/neon-0.37.1-1.chef
 name = neon
 version = 0.37.1
@@ -17503,6 +17512,15 @@ desc = Perl YAML 1.2 processor
 needs = perl
 arch = x86_64
 size = 467473
+
+package 740f520de485cc36d84f46438a6a22cd8045f641598db63b082a42eb6f6a7fc8 16379 packages-4/pfetch-0.6.0-3.chef
+name = pfetch
+version = 0.6.0
+release = 3
+desc = Tiny program that shows your system next to a small picture; knows Kiely OS and chef
+needs = sed coreutils
+arch = x86_64
+size = 53933
 
 package a4125dc240ce2bb085d1ed478018f2d7f3d9be9d3bf81a98ca73d17609d0da07 56650 packages-3/phodav-3.0-2.chef
 name = phodav
@@ -36691,14 +36709,45 @@ pre_configure ()
     NOCONFIGURE=1 autoreconf -fi
 }
 void_build
-recipe 12
+recipe 43
 name = fastfetch
 version = 2.73.1
-desc = Shows your system next to its logo
+release = 2
+desc = Shows your system next to its logo; knows Kiely OS and chef
+build-needs = kiely-branding
 source = https://github.com/fastfetch-cli/fastfetch/archive/refs/tags/2.73.1.tar.gz 56c00419319b5d5ea33c927da7977c08fcbf52e4a330d83cbd146d653482d71e fastfetch-2.73.1.tar.gz
 # cmake is only unpacked for this build, it does not get installed
 source = https://github.com/Kitware/CMake/releases/download/v4.5.2/cmake-4.5.2-linux-x86_64.tar.gz 0a00a79ae6bf9f829d9b88a9b1a770db7a5d6fc188cc18cdec698916ec9c257a
 ---
+# Kiely's own touch: the logo is built in (so it also shows up with your own settings), and it counts chef's packages by itself.
+cp /usr/share/kiely/logo.txt src/logo/ascii/k/kiely.txt
+python3 - <<'X'
+def edit(f, *pairs):
+    t = open(f).read()
+    for old, new in pairs:
+        if t.count(old) != 1: raise SystemExit(f"{f}: found {t.count(old)} times: {old!r}")
+        t = t.replace(old, new)
+    open(f, "w").write(t)
+edit("src/logo/ascii/k.inc", ("static const FFlogo K[] = {\n", """static const FFlogo K[] = {
+    #ifdef FASTFETCH_DATATEXT_LOGO_KIELY
+    // Kiely OS
+    {
+        .names = { "Kiely", "Kiely OS", "kielyos" },
+        .lines = FASTFETCH_DATATEXT_LOGO_KIELY,
+        .colors = {
+            FF_COLOR_FG_RED,
+        },
+        .colorKeys = FF_COLOR_FG_RED,
+        .colorTitle = FF_COLOR_FG_YELLOW,
+    },
+    #endif
+"""))
+edit("src/detection/packages/packages.h", ("    uint32_t choco;\n", "    uint32_t chef;\n    uint32_t choco;\n"))
+xbps = '    if (FF_PACKAGES_IS_ENABLED(options, XBPS)) {\n'
+edit("src/detection/packages/packages_linux.c", (xbps, '    packageCounts->chef += getNumElements(baseDir, "/var/lib/chef/installed", false);\n' + xbps))
+edit("src/modules/packages/packages.c", *((s, s.replace("choco", "chef") + s) for s in (
+    "        FF_PRINT_PACKAGE(choco)\n", '                FF_ARG(counts.choco, "choco"),\n', "    FF_APPEND_PACKAGE_COUNT(choco)\n", '        { "Number of choco packages", "choco" },\n')))
+X
 mkdir ../cmake
 tar xf $S/cmake-4.5.2-linux-x86_64.tar.gz -C ../cmake --strip-components=1 --no-same-owner
 ../cmake/bin/cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTS=OFF
@@ -37128,6 +37177,43 @@ distmap='filelight-26.12.0.tar.xz filelight-26.12.0.tar.xz'
 filemap='644 void-e621683900c8-musl.patch .patches/musl.patch'
 . /usr/share/chef/styles/run.sh
 void_build
+recipe 36
+name = firefox
+version = 162.0.2
+release = 1
+desc = Mozilla's web browser, exactly as Mozilla makes it (downloaded from them when you cook it)
+needs = gtk+3 dbus alsa-lib pulseaudio libxcursor libxi libxrandr libxcomposite libxdamage libxtst pciutils libva mesa ffmpeg6 dejavu-fonts hicolor-icon-theme ca-certificates
+source = https://releases.mozilla.org/pub/firefox/releases/162.0.2/linux-x86_64/en-US/firefox-162.0.2.tar.xz 3d49013a713e8b3d17782bfc691fc1990f8a29b95c6548b6916b9c7a15106a31
+---
+# Mozilla lets others pass on Firefox only if nothing in it is changed, so the repository has no package of it, just this recipe:
+# it takes Mozilla's own file and puts it in place as it is. Around it come a command, a menu entry and the icons.
+no_strip=yes
+mkdir -p $D/usr/lib/firefox $D/usr/bin $D/usr/share/applications; cp -a . $D/usr/lib/firefox/
+ln -s ../lib/firefox/firefox $D/usr/bin/firefox
+for s in 16 32 48 64 128; do i=$D/usr/share/icons/hicolor/${s}x$s/apps; mkdir -p $i; ln -s /usr/lib/firefox/browser/chrome/icons/default/default$s.png $i/firefox.png; done
+cat > $D/usr/share/applications/firefox.desktop <<X
+[Desktop Entry]
+Type=Application
+Name=Firefox
+GenericName=Web Browser
+Comment=Browse the web
+Exec=firefox %u
+Icon=firefox
+Terminal=false
+StartupNotify=true
+StartupWMClass=firefox
+Categories=Network;WebBrowser;
+MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+Actions=new-window;private;
+
+[Desktop Action new-window]
+Name=New Window
+Exec=firefox --new-window
+
+[Desktop Action private]
+Name=New Private Window
+Exec=firefox --private-window
+X
 recipe 23
 name = firewalld
 version = 2.5.2
@@ -62822,6 +62908,38 @@ distmap='6.6.0.tar.gz nemo-python-6.6.0-6.6.0.tar.gz'
 filemap=''
 . /usr/share/chef/styles/run.sh
 void_build
+recipe 31
+name = neofetch
+version = 7.1.0
+release = 1
+desc = The classic program that shows your system next to its logo; knows Kiely OS and chef
+needs = bash coreutils grep sed gawk procps-ng
+build-needs = kiely-branding
+source = https://github.com/dylanaraps/neofetch/archive/refs/tags/7.1.0.tar.gz 58a95e6b714e41efc804eca389a223309169b2def35e57fa934482a6b47c27e7 neofetch-7.1.0.tar.gz
+---
+python3 - <<'X'
+logo = "\x1b[0m" + open("/usr/share/kiely/logo.txt").read().rstrip("\n")   # the code in front keeps "read" from dropping the first spaces
+t = open("neofetch").read()
+def edit(old, new):
+    global t
+    if t.count(old) != 1: raise SystemExit(f"found {t.count(old)} times: {old!r}")
+    t = t.replace(old, new)
+edit('        "Kibojoe"*)\n', f"""        "Kiely"*)
+            set_colors 1 3 7 8
+            read -rd '' ascii_data <<'EOF'
+{logo}
+EOF
+        ;;
+
+        "Kibojoe"*)
+""")
+# This logo carries its own colours: leave them out when measuring how wide it is, and count a half block as one place like a full one.
+edit("""done <<< "${ascii_data//\\$\\{??\\}}"\n""", """done <<< "$(sed $'s/\\e\\\\[[0-9;]*m//g; s/█\\\\|▀\\\\|▄/ /g' <<< "${ascii_data//\\$\\{??\\}}")"\n""")
+edit("            has emerge  && dir", "            has chef    && dir ${br_prefix}/var/lib/chef/installed/*\n            has emerge  && dir")
+open("neofetch", "w").write(t)
+X
+bash -n neofetch
+make DESTDIR=$D PREFIX=/usr SYSCONFDIR=/etc install; install -Dm644 LICENSE.md $D/usr/share/licenses/neofetch/LICENSE.md
 recipe 23
 name = neon
 version = 0.37.1
@@ -71111,6 +71229,40 @@ distmap='YAML-PP-v0.43.0.tar.gz perl-yaml-pp-0.43.0-YAML-PP-v0.43.0.tar.gz'
 filemap=''
 . /usr/share/chef/styles/run.sh
 void_build
+recipe 33
+name = pfetch
+version = 0.6.0
+release = 3
+desc = Tiny program that shows your system next to a small picture; knows Kiely OS and chef
+needs = sed coreutils
+build-needs = kiely-branding
+source = https://github.com/dylanaraps/pfetch/archive/0.6.0.tar.gz d1f611e61c1f8ae55bd14f8f6054d06fcb9a2d973095367c1626842db66b3182 pfetch-0.6.0-0.6.0.tar.gz
+---
+python3 - <<'X'
+import re
+# The whole logo is far too big for pfetch, so it gets the monk: columns 32 to 43 of the first eight lines.
+art = []
+for line in open("/usr/share/kiely/logo.txt").read().split("\n")[:7]:
+    out, col, now = "", 0, ""
+    for code, ch in re.findall(r"(\x1b\[[0-9;]*m)|(.)", line):
+        if code: now = code
+        else:
+            if col >= 32: out += " " if col == 32 and now == "\x1b[0;38;2;255;0;0m" else now + ch   # not the edge of the red Y
+            col += 1
+    art.append("\t\t\t\t" + out + "\x1b[0m")
+t = open("pfetch").read()
+def edit(old, new):
+    global t
+    if t.count(old) != 1: raise SystemExit(f"found {t.count(old)} times: {old!r}")
+    t = t.replace(old, new)
+edit("        [Ll]inux*[Ll]ite*|", "        [Kk]iely*)\n            read_ascii 1 <<-EOF\n" + "\n".join(art) + "\n\t\t\tEOF\n        ;;\n\n        [Ll]inux*[Ll]ite*|")
+old = re.search(r"sed 's/[^\n]*3\.m//g'\)", t).group(0)
+edit(old, "sed 's/\x1b\\[[0-9;]*m//g; s/█/#/g; s/▀/#/g; s/▄/#/g')")   # colours take no room, a block takes one place
+edit("                has kiss       &&", "                has chef       && printf '%s\\n' /var/lib/chef/installed/*\n                has kiss       &&")
+open("pfetch", "w").write(t)
+X
+sh -n pfetch
+install -Dm755 pfetch $D/usr/bin/pfetch; install -Dm644 LICENSE.md $D/usr/share/licenses/pfetch/LICENSE.md
 recipe 16
 name = phodav
 version = 3.0
